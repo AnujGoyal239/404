@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css">
-  <title>Document</title>
+  <title>404 — Page Not Found</title>
 </head>
 <body>
   <!-- 404 error page -->
@@ -19,5 +19,59 @@
   <p>We're fairly sure that page used to be here, but seems to have gone missing. 
     We do apologise on it's behalf.</p>
 </div>
+<script>
+  (function () {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const root = document.documentElement;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let hasPointer = false;
+    let rafId = null;
+
+    function tick() {
+      currentX += (targetX - currentX) * 0.1;
+      currentY += (targetY - currentY) * 0.1;
+      root.style.setProperty('--pointer-x', currentX.toFixed(2));
+      root.style.setProperty('--pointer-y', currentY.toFixed(2));
+
+      if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function updatePointer(clientX, clientY) {
+      if (!hasPointer) {
+        hasPointer = true;
+        document.body.classList.add('has-pointer');
+      }
+      targetX = ((clientX / window.innerWidth) - 0.5) * 200;
+      targetY = ((clientY / window.innerHeight) - 0.5) * 200;
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    window.addEventListener('pointermove', function (e) {
+      updatePointer(e.clientX, e.clientY);
+    }, { passive: true });
+
+    window.addEventListener('pointerout', function (e) {
+      if (e.relatedTarget) return;
+      hasPointer = false;
+      document.body.classList.remove('has-pointer');
+      targetX = 0;
+      targetY = 0;
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+  })();
+</script>
 </body>
 </html>
